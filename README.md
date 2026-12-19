@@ -28,8 +28,8 @@ Add `--json` to any command for machine-readable output.
 
 ### Replay
 
-- **Local URLs** (`localhost`, `127.0.0.1`, private network addresses) are replayed from your machine: the CLI fetches the captured request and sends it to your local server with its method, body, query string and headers, including signature headers such as `Stripe-Signature`. Signed senders check timestamps, so relax the tolerance in development when replaying old events.
-- **Public URLs** are replayed by HookKeep, on plans that include replay.
+- **Local URLs** (`localhost`, `127.0.0.1`, private network addresses) are replayed from your machine: the CLI fetches the captured request and sends it to your local server with its method, body and application headers, including signature headers such as `Stripe-Signature`. A stored signature retains its timestamp. Use a fresh provider delivery when testing signature verification.
+- **Public URLs** use hosted replay on the paid plan. Set the query string in the target URL. For local replay, the CLI copies the original query string if the target has none.
 - Credential headers (Authorization, cookies, API keys) are left out unless you pass `--forward-secrets`.
 
 ## What it sends where
@@ -38,7 +38,9 @@ The CLI talks only to `https://mcp.hookkeep.com` (HookKeep's MCP server, signed 
 
 ## Requirements and pricing
 
-Node.js 18 or later and a HookKeep account. You can start free, with no card: 1 endpoint, 1,000 captured requests a month and 7-day history. The paid plan is $9 a month after a 7-day free trial that needs a card. See https://hookkeep.com/pricing.
+Requires Node.js 18 or later and a HookKeep account.
+
+Start free without a card for 1 permanent endpoint, 1,000 captures a month and 7 days of history. The paid plan is $29 a month for 5 endpoints, 50,000 captures a month, 2 GB stored, 60 days of history and hosted replay. There is no trial. You’re charged when you subscribe and monthly until you cancel from Billing. Local replay with the CLI works with free captures too. [See pricing](https://hookkeep.com/pricing).
 
 - Docs: https://hookkeep.com/docs
 - Claude Code plugin: https://github.com/hookkeep/webhook-mcp-server

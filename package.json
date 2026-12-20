@@ -1,9 +1,9 @@
 {
   "name": "hookkeep",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Inspect, tail, diff and replay captured Stripe, GitHub and Shopify webhooks from your terminal. CLI for HookKeep.",
   "keywords": ["webhooks", "webhook", "stripe", "github", "shopify", "cli", "replay", "debugging", "hookkeep"],
-  "homepage": "https://hookkeep.com/docs",
+  "homepage": "https://hookkeep.com",
   "repository": { "type": "git", "url": "git+https://github.com/hookkeep/cli.git" },
   "bugs": { "url": "https://github.com/hookkeep/cli/issues", "email": "hello@hookkeep.com" },
   "author": "HookKeep <hello@hookkeep.com>",

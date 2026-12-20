@@ -3,7 +3,7 @@
 Capture, inspect, diff and replay webhooks from Stripe, GitHub, Shopify or any sender, from your terminal. It talks to [HookKeep](https://hookkeep.com), a private webhook inbox that keeps every request searchable.
 
 ```sh
-npx hookkeep login                 # sign in in your browser (no API key to copy)
+npx hookkeep login                 # sign in through your browser
 npx hookkeep create stripe-test    # a permanent webhook URL to paste into Stripe
 npx hookkeep tail                  # watch requests arrive
 npx hookkeep inspect <request-id>  # headers and pretty-printed body
@@ -34,13 +34,13 @@ Add `--json` to any command for machine-readable output.
 
 ## What it sends where
 
-The CLI talks only to `https://mcp.hookkeep.com` (HookKeep's MCP server, signed in with OAuth 2.1 and PKCE) and, for local replays, to the local URL you name. It sends no analytics.
+The CLI talks only to `https://mcp.hookkeep.com` (HookKeep's MCP server, signed in with OAuth 2.1 and PKCE) and, for local replays, to the local URL you name.
 
 ## Requirements and pricing
 
 Requires Node.js 18 or later and a HookKeep account.
 
-Start free without a card for 1 permanent endpoint, 1,000 captures a month and 7 days of history. The paid plan is $29 a month for 5 endpoints, 50,000 captures a month, 2 GB stored, 60 days of history and hosted replay. There is no trial. You’re charged when you subscribe and monthly until you cancel from Billing. Local replay with the CLI works with free captures too. [See pricing](https://hookkeep.com/pricing).
+The free plan includes 1 permanent endpoint, 1,000 captures a month and 7 days of history. The paid plan is $29 a month for 5 endpoints, 50,000 captures a month, 2 GB stored, 60 days of history and hosted replay. You’re charged when you subscribe and monthly until you cancel from Billing. Local replay with the CLI works with free captures too. [See pricing](https://hookkeep.com/pricing).
 
 - Docs: https://hookkeep.com/docs
 - Claude Code plugin: https://github.com/hookkeep/webhook-mcp-server

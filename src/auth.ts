@@ -6,7 +6,7 @@ import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 
 export const serverUrl = process.env.HOOKKEEP_MCP_URL ?? "https://mcp.hookkeep.com/mcp"
-export const userAgent = "hookkeep-cli/0.1.1"
+export const userAgent = "hookkeep-cli/0.1.2"
 export const scopes = ["account:read", "endpoints:read", "endpoints:write", "requests:read", "requests:replay"]
 
 export type Credentials = {

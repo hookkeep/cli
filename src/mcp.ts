@@ -51,7 +51,7 @@ async function rpc(method: string, params: Record<string, unknown>) {
 
 export async function callTool<T>(name: string, args: Record<string, unknown>): Promise<T> {
     if (!initialized) {
-        await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "hookkeep-cli", version: "0.1.1" } })
+        await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "hookkeep-cli", version: "0.1.2" } })
         initialized = true
     }
     const result = await rpc("tools/call", { name, arguments: args })

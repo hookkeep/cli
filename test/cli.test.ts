@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test"
 import { createHash } from "node:crypto"
-import { base64Url, pkcePair } from "../src/auth.ts"
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { base64Url, clearCredentials, loadCredentials, pkcePair, refresh, saveCredentials, SignInError } from "../src/auth.ts"
 import { parseArgs, run, usage } from "../src/cli.ts"
-import { detailText, isLocalTarget, localReplayRequest, summaryLine, type RequestDetail } from "../src/commands.ts"
+import { detailText, isLocalTarget, localReplayRequest, prettyJson, redactedQueryNames, summaryLine, type RequestDetail } from "../src/commands.ts"
 import { parseRpcBody } from "../src/mcp.ts"
 
 const stripeEvent: RequestDetail = {
@@ -90,5 +93,54 @@ describe("sign-in", () => {
         const { verifier, challenge } = pkcePair()
         expect(verifier).toMatch(/^[A-Za-z0-9_-]{43,128}$/)
         expect(challenge).toBe(base64Url(createHash("sha256").update(verifier).digest()))
+    })
+})
+
+describe("shared sign-in", () => {
+    test("two refreshes at once spend the refresh token once, and a sign-out is not undone", async () => {
+        const directory = await mkdtemp(join(tmpdir(), "hookkeep-test-"))
+        const previous = process.env.XDG_CONFIG_HOME
+        process.env.XDG_CONFIG_HOME = directory
+        const used: string[] = []
+        let whileRefreshing = async () => {}
+        const server = Bun.serve({
+            port: 0,
+            async fetch(request) {
+                used.push(new URLSearchParams(await request.text()).get("refresh_token") ?? "")
+                await whileRefreshing()
+                return Response.json({ access_token: `access-${used.length}`, refresh_token: `refresh-${used.length}`, expires_in: 3600 })
+            },
+        })
+        const expired = { clientId: "client", accessToken: "access-0", refreshToken: "refresh-0", expiresAt: 0, tokenEndpoint: `http://127.0.0.1:${server.port}/token` }
+        try {
+            await saveCredentials(expired)
+            const [left, right] = await Promise.all([refresh(expired), refresh(expired)])
+            expect(used).toEqual(["refresh-0"])
+            expect(left.accessToken).toBe("access-1")
+            expect(right.accessToken).toBe("access-1")
+            whileRefreshing = clearCredentials
+            await expect(refresh(left)).rejects.toBeInstanceOf(SignInError)
+            expect(await loadCredentials()).toBeNull()
+        } finally {
+            await server.stop(true)
+            if (previous === undefined) delete process.env.XDG_CONFIG_HOME
+            else process.env.XDG_CONFIG_HOME = previous
+            await rm(directory, { recursive: true })
+        }
+    })
+})
+
+describe("safe replay and exact bodies", () => {
+    test("redacted query values are left out, and redirects are not followed", () => {
+        const { url, init } = localReplayRequest({ ...stripeEvent, query: "attempt=2&token=[redacted]" }, new URL("http://localhost:3000/hook"))
+        expect(url).toBe("http://localhost:3000/hook?attempt=2")
+        expect(init.redirect).toBe("manual")
+        expect(redactedQueryNames("attempt=2&token=[redacted]")).toEqual(["token"])
+    })
+
+    test("JSON is indented without changing any value", () => {
+        expect(prettyJson('{"id":9007199254740993,"price":10.00,"note":"a, {b}: \\"c\\"","empty":{},"list":[1,[]]}')).toBe('{\n  "id": 9007199254740993,\n  "price": 10.00,\n  "note": "a, {b}: \\"c\\"",\n  "empty": {},\n  "list": [\n    1,\n    []\n  ]\n}')
+        const sample = JSON.stringify({ a: [{ b: null, c: true }, "x"], d: -1.5e10 })
+        expect(prettyJson(sample)).toBe(JSON.stringify(JSON.parse(sample), null, 2))
     })
 })

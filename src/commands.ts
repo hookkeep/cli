@@ -14,11 +14,29 @@ export function summaryLine(request: RequestSummary) {
     return `${time}  ${request.method.padEnd(6)} ${request.path}  ${request.bodyBytes} B  ${request.id}${status}`
 }
 
+export function prettyJson(text: string) {
+    JSON.parse(text)
+    let output = ""
+    let depth = 0
+    const line = () => `\n${"  ".repeat(depth)}`
+    for (const token of text.match(/"(?:[^"\\]|\\.)*"|[{}[\],:]|[^\s{}[\],:"]+/g) ?? []) {
+        if (token === "}" || token === "]") {
+            depth -= 1
+            output += /[{[]$/.test(output) ? token : `${line()}${token}`
+            continue
+        }
+        if (/[{[]$/.test(output)) output += line()
+        if (token === "{" || token === "[") depth += 1
+        output += token === "," ? `,${line()}` : token === ":" ? ": " : token
+    }
+    return output
+}
+
 export function prettyBody(body: RequestDetail["body"]) {
     if (body.encoding === "none") return "(no body)"
     if (body.encoding === "base64") return `(binary, ${body.bytes} bytes)`
     try {
-        return JSON.stringify(JSON.parse(body.content), null, 2)
+        return prettyJson(body.content)
     } catch {
         return body.content + (body.truncated ? "\n… (truncated)" : "")
     }
@@ -41,10 +59,20 @@ export function isLocalTarget(url: URL) {
     return host === "localhost" || host.endsWith(".localhost") || host === "::1" || /^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)
 }
 
-const skippedHeaders = new Set(["host", "content-length", "connection", "transfer-encoding", "accept-encoding", "cf-connecting-ip", "cf-ipcountry", "cf-ray", "cf-visitor", "x-forwarded-for", "x-forwarded-proto", "x-real-ip"])
+const skippedHeaders = new Set(["host", "content-length", "connection", "transfer-encoding", "accept-encoding", "expect", "keep-alive", "proxy-connection", "te", "trailer", "upgrade", "cf-connecting-ip", "cf-ipcountry", "cf-ray", "cf-visitor", "x-forwarded-for", "x-forwarded-proto", "x-real-ip"])
+
+const redactedValue = "[redacted]"
+
+export function redactedQueryNames(query: string) {
+    return query.split("&").filter((part) => part.endsWith(`=${redactedValue}`)).map((part) => part.slice(0, -redactedValue.length - 1))
+}
+
+function sendableQuery(query: string) {
+    return query.split("&").filter((part) => !part.endsWith(`=${redactedValue}`)).join("&")
+}
 
 export function localReplayRequest(request: RequestDetail, target: URL): { url: string, init: RequestInit } {
-    if (request.body.truncated) throw new Error("This request's body is too large to replay from the CLI.")
+    if (request.body.truncated) throw new Error("This request's body is too large to replay.")
     const headers = new Headers()
     for (const header of request.headers) {
         if (header.redacted || skippedHeaders.has(header.name.toLowerCase())) continue
@@ -53,8 +81,8 @@ export function localReplayRequest(request: RequestDetail, target: URL): { url: 
     headers.set("x-hookkeep-replay-of", request.id)
     const body = request.body.encoding === "none" ? undefined : request.body.encoding === "base64" ? Buffer.from(request.body.content, "base64") : request.body.content
     const url = new URL(target)
-    if (request.query !== "" && url.search === "") url.search = request.query
-    return { url: url.toString(), init: { method: request.method, headers, ...(body === undefined || request.method === "GET" || request.method === "HEAD" ? {} : { body }) } }
+    if (url.search === "") url.search = sendableQuery(request.query)
+    return { url: url.toString(), init: { method: request.method, headers, redirect: "manual", ...(body === undefined || request.method === "GET" || request.method === "HEAD" ? {} : { body }) } }
 }
 
 export async function listEndpoints() {

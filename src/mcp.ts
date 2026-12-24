@@ -1,4 +1,4 @@
-import { currentCredentials, refresh, serverUrl, userAgent, type Credentials } from "./auth.ts"
+import { client, currentCredentials, refresh, serverUrl, SignInError, userAgent, type Credentials } from "./auth.ts"
 
 export class ToolError extends Error {}
 
@@ -15,6 +15,11 @@ let nextId = 1
 let session: string | null = null
 let initialized = false
 
+export function resetSession() {
+    session = null
+    initialized = false
+}
+
 async function post(credentials: Credentials, message: Record<string, unknown>) {
     return await fetch(serverUrl, {
         method: "POST",
@@ -23,7 +28,7 @@ async function post(credentials: Credentials, message: Record<string, unknown>) 
             "content-type": "application/json",
             accept: "application/json, text/event-stream",
             "mcp-protocol-version": "2025-11-25",
-            "user-agent": userAgent,
+            "user-agent": userAgent(),
             ...(session === null ? {} : { "mcp-session-id": session }),
         },
         body: JSON.stringify(message),
@@ -35,10 +40,9 @@ async function rpc(method: string, params: Record<string, unknown>) {
     const message = { jsonrpc: "2.0", id: nextId++, method, params }
     let response = await post(credentials, message)
     if (response.status === 401) {
-        credentials = await refresh(credentials).catch(() => {
-            throw new Error("Your sign-in has expired. Run: npx hookkeep login")
-        })
+        credentials = await refresh(credentials)
         response = await post(credentials, message)
+        if (response.status === 401) throw new SignInError(`Your sign-in has expired. ${client.signInHint}`)
     }
     session = response.headers.get("mcp-session-id") ?? session
     const body = parseRpcBody(await response.text())
@@ -51,7 +55,7 @@ async function rpc(method: string, params: Record<string, unknown>) {
 
 export async function callTool<T>(name: string, args: Record<string, unknown>): Promise<T> {
     if (!initialized) {
-        await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "hookkeep-cli", version: "0.1.3" } })
+        await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: client.id, version: client.version } })
         initialized = true
     }
     const result = await rpc("tools/call", { name, arguments: args })

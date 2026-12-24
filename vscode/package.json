@@ -1,0 +1,101 @@
+{
+  "name": "hookkeep",
+  "displayName": "HookKeep: inspect and replay webhooks",
+  "description": "See the webhooks Stripe, GitHub and others sent you, read headers and body, compare two, and replay one to localhost, without leaving the editor.",
+  "version": "0.1.0",
+  "publisher": "hookkeep",
+  "author": { "name": "HookKeep", "email": "hello@hookkeep.com", "url": "https://hookkeep.com" },
+  "license": "MIT",
+  "icon": "icon.png",
+  "galleryBanner": { "color": "#0a5c43", "theme": "dark" },
+  "homepage": "https://hookkeep.com",
+  "repository": { "type": "git", "url": "https://github.com/hookkeep/cli.git", "directory": "vscode" },
+  "bugs": { "url": "https://github.com/hookkeep/cli/issues", "email": "hello@hookkeep.com" },
+  "qna": "https://hookkeep.com/support",
+  "categories": ["Testing", "Debuggers", "Other"],
+  "keywords": ["webhook", "webhooks", "stripe webhook", "github webhook", "webhook testing", "replay", "request inspector", "localhost"],
+  "engines": { "vscode": "^1.90.0" },
+  "extensionKind": ["ui", "workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "hookkeep", "title": "HookKeep", "icon": "media/hookkeep.svg" }]
+    },
+    "views": {
+      "hookkeep": [{ "id": "hookkeep.inbox", "name": "Webhooks", "icon": "media/hookkeep.svg", "contextualTitle": "HookKeep" }]
+    },
+    "viewsWelcome": [
+      {
+        "view": "hookkeep.inbox",
+        "contents": "See the webhooks your endpoints received, and replay them to your local server.\n[Sign in to HookKeep](command:hookkeep.signIn)\nThe free plan has 1 endpoint and 7 days of history, with no card.",
+        "when": "hookkeep.state == signedOut"
+      },
+      {
+        "view": "hookkeep.inbox",
+        "contents": "You have no endpoints yet. Create one, then paste its URL into Stripe, GitHub or any other sender.\n[Create an Endpoint](command:hookkeep.createEndpoint)",
+        "when": "hookkeep.state == empty"
+      },
+      {
+        "view": "hookkeep.inbox",
+        "contents": "HookKeep could not load your webhooks.\n[Try Again](command:hookkeep.refresh)",
+        "when": "hookkeep.state == failed"
+      }
+    ],
+    "commands": [
+      { "command": "hookkeep.signIn", "title": "Sign In", "category": "HookKeep" },
+      { "command": "hookkeep.signOut", "title": "Sign Out", "category": "HookKeep" },
+      { "command": "hookkeep.refresh", "title": "Refresh", "category": "HookKeep", "icon": "$(refresh)" },
+      { "command": "hookkeep.search", "title": "Search Webhooks", "category": "HookKeep", "icon": "$(search)" },
+      { "command": "hookkeep.createEndpoint", "title": "Create Endpoint", "category": "HookKeep", "icon": "$(add)" },
+      { "command": "hookkeep.copyUrl", "title": "Copy Endpoint URL", "category": "HookKeep", "icon": "$(copy)" },
+      { "command": "hookkeep.open", "title": "Open Request", "category": "HookKeep" },
+      { "command": "hookkeep.openBody", "title": "Open Body", "category": "HookKeep", "icon": "$(json)" },
+      { "command": "hookkeep.replay", "title": "Replay Request…", "category": "HookKeep", "icon": "$(play)" },
+      { "command": "hookkeep.compare", "title": "Compare With…", "category": "HookKeep", "icon": "$(diff)" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "hookkeep.search", "when": "view == hookkeep.inbox && hookkeep.state == ready", "group": "navigation@1" },
+        { "command": "hookkeep.createEndpoint", "when": "view == hookkeep.inbox && hookkeep.state == ready", "group": "navigation@2" },
+        { "command": "hookkeep.refresh", "when": "view == hookkeep.inbox && hookkeep.state != signedOut", "group": "navigation@3" },
+        { "command": "hookkeep.signOut", "when": "view == hookkeep.inbox && hookkeep.state != signedOut", "group": "account" }
+      ],
+      "view/item/context": [
+        { "command": "hookkeep.copyUrl", "when": "view == hookkeep.inbox && viewItem == endpoint", "group": "inline" },
+        { "command": "hookkeep.replay", "when": "view == hookkeep.inbox && viewItem == request", "group": "inline" },
+        { "command": "hookkeep.replay", "when": "view == hookkeep.inbox && viewItem == request && !listMultiSelection", "group": "1_request@1" },
+        { "command": "hookkeep.openBody", "when": "view == hookkeep.inbox && viewItem == request && !listMultiSelection", "group": "1_request@2" },
+        { "command": "hookkeep.compare", "when": "view == hookkeep.inbox && viewItem == request", "group": "1_request@3" }
+      ],
+      "editor/title": [
+        { "command": "hookkeep.replay", "when": "resourceScheme == hookkeep && !isInDiffEditor", "group": "navigation@1" },
+        { "command": "hookkeep.openBody", "when": "resourceScheme == hookkeep && resourceExtname == .txt && !isInDiffEditor", "group": "navigation@2" }
+      ],
+      "commandPalette": [
+        { "command": "hookkeep.open", "when": "false" },
+        { "command": "hookkeep.copyUrl", "when": "false" },
+        { "command": "hookkeep.compare", "when": "false" },
+        { "command": "hookkeep.openBody", "when": "resourceScheme == hookkeep" },
+        { "command": "hookkeep.replay", "when": "resourceScheme == hookkeep" }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "bun build src/extension.ts --target node --format cjs --external vscode --minify-syntax --outfile dist/extension.js",
+    "typecheck": "tsc --noEmit",
+    "vscode:prepublish": "bun run typecheck && bun run build",
+    "package": "vsce package --no-dependencies --out hookkeep.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "4.1.1",
+    "ovsx": "1.5.0",
+    "typescript": "5.9.3"
+  }
+}

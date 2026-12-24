@@ -30,11 +30,16 @@ Add `--json` to any command for machine-readable output.
 
 - **Local URLs** (`localhost`, `127.0.0.1`, private network addresses) are replayed from your machine: the CLI fetches the captured request and sends it to your local server with its method, body and application headers, including signature headers such as `Stripe-Signature`. A stored signature retains its timestamp. Use a fresh provider delivery when testing signature verification.
 - **Public URLs** use hosted replay on the paid plan. Set the query string in the target URL. For local replay, the CLI copies the original query string if the target has none.
-- Credential headers (Authorization, cookies, API keys) are left out unless you pass `--forward-secrets`.
+- Credential headers (Authorization, cookies, API keys) and credentials in the query string are left out unless you pass `--forward-secrets`.
+- A redirect from the receiving server is reported, not followed.
 
 ## What it sends where
 
 The CLI talks only to `https://mcp.hookkeep.com` (HookKeep's MCP server, signed in with OAuth 2.1 and PKCE) and, for local replays, to the local URL you name.
+
+## VS Code
+
+The [HookKeep extension](vscode/README.md) shows the same requests in the editor and shares this sign-in.
 
 ## Requirements and pricing
 

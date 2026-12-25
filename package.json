@@ -1,6 +1,6 @@
 {
   "name": "hookkeep",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Inspect, tail, diff and replay captured Stripe, GitHub and Shopify webhooks from your terminal. CLI for HookKeep.",
   "keywords": ["webhooks", "webhook", "stripe", "github", "shopify", "cli", "replay", "debugging", "hookkeep"],
   "homepage": "https://hookkeep.com",

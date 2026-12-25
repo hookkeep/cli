@@ -16,20 +16,24 @@ export function summaryLine(request: RequestSummary) {
 
 export function prettyJson(text: string) {
     JSON.parse(text)
-    let output = ""
+    const output: string[] = []
     let depth = 0
+    let opened = false
     const line = () => `\n${"  ".repeat(depth)}`
-    for (const token of text.match(/"(?:[^"\\]|\\.)*"|[{}[\],:]|[^\s{}[\],:"]+/g) ?? []) {
+    for (const [token] of text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|[{}[\],:]|[^\s{}[\],:"]+/g)) {
         if (token === "}" || token === "]") {
             depth -= 1
-            output += /[{[]$/.test(output) ? token : `${line()}${token}`
+            output.push(opened ? token : `${line()}${token}`)
+            opened = false
             continue
         }
-        if (/[{[]$/.test(output)) output += line()
-        if (token === "{" || token === "[") depth += 1
-        output += token === "," ? `,${line()}` : token === ":" ? ": " : token
+        if (opened) output.push(line())
+        opened = token === "{" || token === "["
+        if (opened) depth += 1
+        if (depth > 200) return text
+        output.push(token === "," ? `,${line()}` : token === ":" ? ": " : token)
     }
-    return output
+    return output.join("")
 }
 
 export function prettyBody(body: RequestDetail["body"]) {

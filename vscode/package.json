@@ -2,7 +2,7 @@
   "name": "hookkeep",
   "displayName": "HookKeep: inspect and replay webhooks",
   "description": "See the webhooks Stripe, GitHub and others sent you, read headers and body, compare two, and replay one to localhost, without leaving the editor.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "hookkeep",
   "author": { "name": "HookKeep", "email": "hello@hookkeep.com", "url": "https://hookkeep.com" },
   "license": "MIT",

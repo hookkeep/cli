@@ -143,4 +143,11 @@ describe("safe replay and exact bodies", () => {
         const sample = JSON.stringify({ a: [{ b: null, c: true }, "x"], d: -1.5e10 })
         expect(prettyJson(sample)).toBe(JSON.stringify(JSON.parse(sample), null, 2))
     })
+
+    test("a body of the largest size is laid out quickly", () => {
+        const body = `[${Array.from({ length: 90_000 }, (_, index) => `{"n":${index}.10}`).join(",")}]`
+        const started = performance.now()
+        expect(prettyJson(body)).toContain('"n": 89999.10')
+        expect(performance.now() - started).toBeLessThan(2_000)
+    })
 })

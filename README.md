@@ -39,7 +39,7 @@ The CLI talks only to `https://mcp.hookkeep.com` (HookKeep's MCP server, signed 
 
 ## VS Code
 
-The [HookKeep extension](vscode/README.md) shows the same requests in the editor and shares this sign-in. Download `hookkeep.vsix` from [the release](https://github.com/hookkeep/cli/releases/tag/vscode-v0.1.0), then run `code --install-extension hookkeep.vsix`, or choose **Install from VSIX…** in the Extensions view.
+The [HookKeep extension](vscode/README.md) shows the same requests in the editor and shares this sign-in. Download `hookkeep.vsix` from [the release](https://github.com/hookkeep/cli/releases/tag/vscode-v0.1.1), then run `code --install-extension hookkeep.vsix`, or choose **Install from VSIX…** in the Extensions view.
 
 ## Requirements and pricing
 

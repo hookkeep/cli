@@ -1,6 +1,6 @@
 # HookKeep CLI
 
-Capture, inspect, diff and replay webhooks from Stripe, GitHub, Shopify or any sender, from your terminal. It talks to [HookKeep](https://hookkeep.com), a private webhook inbox that keeps every request searchable.
+Capture, inspect, diff and replay webhooks from Stripe, GitHub, Shopify or any sender, from your terminal. It talks to [HookKeep](https://hookkeep.com/?ref=npm), a private webhook inbox that keeps every request searchable.
 
 ```sh
 npx hookkeep login                 # sign in through your browser
@@ -45,9 +45,9 @@ The [HookKeep extension](vscode/README.md) shows the same requests in the editor
 
 Requires Node.js 18 or later and a HookKeep account.
 
-The free plan includes 1 permanent endpoint, 1,000 captures a month and 7 days of history. The paid plan is $29 a month for 5 endpoints, 50,000 captures a month, 2 GB stored, 60 days of history and hosted replay. You’re charged when you subscribe and monthly until you cancel from Billing. Local replay with the CLI works with free captures too. [See pricing](https://hookkeep.com/pricing).
+The free plan includes 1 permanent endpoint, 1,000 captures a month and 7 days of history. The paid plan is $29 a month for 5 endpoints, 50,000 captures a month, 2 GB stored, 60 days of history and hosted replay. You’re charged when you subscribe and monthly until you cancel from Billing. Local replay with the CLI works with free captures too. [See pricing](https://hookkeep.com/pricing?ref=npm).
 
-- Docs: https://hookkeep.com/docs
+- [Docs](https://hookkeep.com/docs?ref=npm)
 - Claude Code plugin: https://github.com/hookkeep/webhook-mcp-server
 - Support: hello@hookkeep.com
 - Privacy: https://hookkeep.com/privacy

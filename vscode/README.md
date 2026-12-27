@@ -31,6 +31,6 @@ If you already use the [HookKeep CLI](https://github.com/hookkeep/cli), you are 
 
 ## Plans
 
-The free plan needs no card: 1 permanent endpoint, 1,000 captures a month, 7 days of history, and replay to local URLs. The paid plan is $29 a month for 5 endpoints, 50,000 captures a month, 60 days of history for new captures, and replay to public URLs. You're charged when you subscribe and monthly until you cancel. [See pricing](https://hookkeep.com/pricing).
+The free plan needs no card: 1 permanent endpoint, 1,000 captures a month, 7 days of history, and replay to local URLs. The paid plan is $29 a month for 5 endpoints, 50,000 captures a month, 60 days of history for new captures, and replay to public URLs. You're charged when you subscribe and monthly until you cancel. [See pricing](https://hookkeep.com/pricing?ref=vscode-marketplace).
 
-[Docs](https://hookkeep.com/docs) · [Privacy](https://hookkeep.com/privacy) · [Support](https://hookkeep.com/support) · hello@hookkeep.com
+[Docs](https://hookkeep.com/docs?ref=vscode-marketplace) · [Privacy](https://hookkeep.com/privacy) · [Support](https://hookkeep.com/support) · hello@hookkeep.com

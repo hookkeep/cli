@@ -8,7 +8,7 @@
   "license": "MIT",
   "icon": "icon.png",
   "galleryBanner": { "color": "#0a5c43", "theme": "dark" },
-  "homepage": "https://hookkeep.com",
+  "homepage": "https://hookkeep.com/?ref=vscode-marketplace",
   "repository": { "type": "git", "url": "https://github.com/hookkeep/cli.git", "directory": "vscode" },
   "bugs": { "url": "https://github.com/hookkeep/cli/issues", "email": "hello@hookkeep.com" },
   "qna": "https://hookkeep.com/support",

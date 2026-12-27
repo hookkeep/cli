@@ -19,7 +19,7 @@ export const usage = `HookKeep CLI: capture, inspect and replay webhooks.
                                      (localhost, 127.0.0.1, private networks) are
                                      sent from this machine; public URLs from HookKeep.
 
-  --json prints the raw result. Docs: https://hookkeep.com/docs`
+  --json prints the raw result. Docs: https://hookkeep.com/docs?ref=npm`
 
 export type Parsed = { command: string, positional: string[], flags: Record<string, string | true> }
 

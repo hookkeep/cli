@@ -1,8 +1,8 @@
 {
   "name": "hookkeep",
   "displayName": "HookKeep: inspect and replay webhooks",
-  "description": "See the webhooks Stripe, GitHub and others sent you, read headers and body, compare two, and replay one to localhost, without leaving the editor.",
-  "version": "0.1.1",
+  "description": "See the webhooks Stripe, GitHub and others sent you, read headers and body, compare two, and replay one to localhost, without leaving the editor. Data: when you use it, and every 15 seconds while its view is open, it sends your sign-in, searches, endpoint names, request IDs and public replay URLs to HookKeep (UK). Local replays go straight from your computer. HookKeep keeps endpoints until you delete them and webhooks for 7 days (free) or 60 days (paid), with Convex (Ireland) and Cloudflare (Europe; both may also use the US), only to run the service. Webhooks can contain personal data. It is tied to your account, not anonymized. The extension has no analytics. The README has the full data statement.",
+  "version": "0.1.2",
   "publisher": "hookkeep",
   "author": { "name": "HookKeep", "email": "hello@hookkeep.com", "url": "https://hookkeep.com" },
   "license": "MIT",

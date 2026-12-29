@@ -1,13 +1,52 @@
 name: Publish the VS Code extension
+run-name: ${{ inputs.publish && 'Publish the VS Code extension' || 'Build the VS Code extension, without publishing' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this version. Leave it off to only build and test.
+        type: boolean
+        default: false
 
 permissions: {}
 
+concurrency:
+  group: publish-vscode
+  cancel-in-progress: false
+
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.4"
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun install --frozen-lockfile --ignore-scripts
+        working-directory: vscode
+      - run: bun run package
+        working-directory: vscode
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension
+          path: vscode/hookkeep.vsix
+          if-no-files-found: error
+
   publish:
-    if: github.ref == 'refs/heads/main'
+    needs: build
+    if: inputs.publish && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -27,8 +66,32 @@ jobs:
         with:
           bun-version: "1.4.4"
       - run: bun install --frozen-lockfile --ignore-scripts
-      - name: Get the released file for this version
-        run: gh release download "vscode-v$(jq -r .version package.json)" --repo "$GITHUB_REPOSITORY" --pattern hookkeep.vsix
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: extension
+          path: vscode
+      - run: node node_modules/@vscode/vsce/vsce publish --oidc --packagePath hookkeep.vsix
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: extension
+      - name: Put the published file on a GitHub release
+        run: |
+          version=$(jq -r .version vscode/package.json)
+          {
+            awk -v heading="## $version" 'index($0, "## ") == 1 { found = ($0 == heading || index($0, heading " ") == 1); next } found' vscode/CHANGELOG.md
+            printf '\nInstall: download `hookkeep.vsix`, then run `code --install-extension hookkeep.vsix`.\n'
+          } > notes.md
+          gh release create "vscode-v$version" hookkeep.vsix --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "HookKeep for VS Code $version" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: node node_modules/@vscode/vsce/vsce publish --oidc --packagePath hookkeep.vsix
